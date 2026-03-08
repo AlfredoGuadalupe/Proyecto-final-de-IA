@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}    
+Clasificación con árboles de decisión y bosques aleatorios
+{% endblock %}
+{% block content %}
+<h1><span class="badge rounded-pill bg-info">Clasificación con árboles de decisión y bosques aleatorios</span></h1>
+<form method="POST" enctype="multipart/form-data" align="center" style="font-size:x-large" action="/arboles-bosques/clasificacion">
+  <div class="outer-wrapper-text"><div class="wrapper-text" align="left">
+    Elige un archivo que tenga datos numéricos, debe ser un archivo tipo CSV (ejemplo: Compras.csv). Si quieres incluir la primera fila como parte de los datos un vez de tomarlo como el nombre de las columnas seleciona el check llamado Sin Encabezado.</div></div>
+  <input type="file" name="file">
+  <input type="submit" value="Cargar">
+  <input type="checkbox" class="btn btn-outline-info" name="Encabezado" id="Encabezado">
+  <label for="Encabezado">Sin encabezado</label>
+</form>
+{% if Data==True %}
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Datos del archivo cargado</span>
+  <div class="outer-wrapper">
+  <div class="table-wrapper">{{Tabla | safe}}</div></div></center>
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Mapa de calor</span>
+  <div class="outer-wrapper-text"><div class="wrapper-text">Las correlaciones altas se representan con colores más obscuros y las bajas con claros, rojo obscuro y azul obscuro = correlaciones fuertes</div></div>
+  <div class="outer-wrapper">
+  <div class="image-wrapper"><img src="data:image/png;base64,{{imagen.imagen}}" width="900" height="auto"></div></div></center>
+  {% if Modelo==True %}
+    <form method="POST" action="/arboles-bosques/clasificacion/" align="center" style="font-size:x-large">
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Elige lo que quieres usar</span>
+    <select class="form-select" name="algoritmo" id="algoritmo" onchange="mostrarOcultar()">
+    {% if algoritm==1 %}
+      <option style="font-size:x-large" align="center" value="1" selected>Árbol de decisión</option>
+      <option style="font-size:x-large" align="center" value="2">Bosques aleatorios</option>
+    {% else %}
+      <option style="font-size:x-large" align="center" value="1">Árbol de decisión</option>
+      <option style="font-size:x-large" align="center" value="2" selected>Bosques aleatorios</option>
+    {% endif %}
+    </select></p>
+    {% if algoritm==1 %}
+      <span class="badge rounded-pill bg-success" style="font-size:large" id="carbol">Configura tu árbol</span>
+      <span class="badge rounded-pill bg-success" style="font-size:large; display: none;" id="cbosque">Configura tu bosque</span>
+      <p><span class="badge rounded-pill bg-success" style="font-size:large; display: none;" id="cb1">Número de arboles</span>
+      <input type="number" style="font-size:x-large; display: none;" align="center" name="arboles" min="100" step="1" value="100" id="b1"></p>
+      <p><span class="badge rounded-pill bg-success" style="font-size:large">Máxima profundidad</span>
+      <input type="number" style="font-size:x-large" align="center" name="max_depth" min="1" step="1" value="{{depth}}"></p>
+      <p><span class="badge rounded-pill bg-success" style="font-size:large">Minimo de datos en un nodo para dividirse</span>
+      <input type="number" style="font-size:x-large" align="center" name="min_samples_split" min="3" step="1" value="{{split}}"></p>
+      <p><span class="badge rounded-pill bg-success" style="font-size:large">Minimo de datos en las hojas</span>
+      <input type="number" style="font-size:x-large" align="center" name="min_samples_leaf" min="2" step="1" value="{{leaf}}"></p>
+    {% else %}
+      <span class="badge rounded-pill bg-success" style="font-size:large; display: none;" id="carbol">Configura tu árbol</span>
+      <span class="badge rounded-pill bg-success" style="font-size:large" id="cbosque">Configura tu bosque</span>
+      <p><span class="badge rounded-pill bg-success" style="font-size:large" id="cb1">Número de arboles</span>
+      <input type="number" style="font-size:x-large;" align="center" name="arboles" min="2" step="1" value="{{arboles}}" id="b1"></p>
+      <p><span class="badge rounded-pill bg-success" style="font-size:large">Máxima profundidad</span>
+      <input type="number" style="font-size:x-large" align="center" name="max_depth" min="1" step="1" value="{{depth}}"></p>
+      <p><span class="badge rounded-pill bg-success" style="font-size:large">Minimo de datos en un nodo para dividirse</span>
+      <input type="number" style="font-size:x-large" align="center" name="min_samples_split" min="3" step="1" value="{{split}}"></p>
+      <p><span class="badge rounded-pill bg-success" style="font-size:large">Minimo de datos en las hojas</span>
+      <input type="number" style="font-size:x-large" align="center" name="min_samples_leaf" min="2" step="1" value="{{leaf}}"></p>
+    {% endif %}
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Seleccione las caracersiticas (columnas) que desea usar (Presione Ctrl para seleccionar varias columnas)</span>
+    <select class="form-select" name="sel[]" size="6" multiple onchange="habilitarBotonEnvio()" id="multi">
+      {% for x in Col %}
+        <option style="font-size:x-large" align="center" value="{{x}}" {% if x in sel %}selected{% endif %}>{{x}}</option> 
+      {% endfor %}
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">¿Cuál es la variable de salida?</span>
+    <select class="form-select" name="etiqueta">
+      {% for x in Col2 %}
+        {% if x == eti %}
+          <option style="font-size:x-large" align="center" value="{{x}}" selected>{{x}}</option>
+        {% else %}
+          <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+        {% endif %}
+      {% endfor %}
+    </select></p>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el porcentaje de datos para pruebas</span>
+    <p><input type="number" style="font-size:x-large" align="center" name="porcentaje" min="0" max="50" step="0.01" value="{{porcentaje}}">
+    <span>%</span></p>
+    <input type="submit" value="Enviar" id="Enviar" onclick="guardarPosicionScroll()">
+    </form>
+    {% if Cambio==True %}
+      <div class="outer-wrapper-text"><div class="wrapper-text">Los cambios generados en las etiquetas son: {{Cambios}}</div></div> 
+    {% endif %}
+    <center><span class="badge rounded-pill bg-success" style="font-size:large">Matriz de clasificación</span>
+    <div class="outer-wrapper">
+    <div class="table-wrapper">{{Tabla2 | safe}}</div></div></center>
+    <div class="outer-wrapper-text"><div class="wrapper-text">
+      <p>Criterio: {{Criterio}}</p>
+      <p>Importancia variables: {{Importancia}}</p>
+      <p>Exactitud: {{score}}</p>
+      <p><center><pre>{{reporte}}</pre></center></p></div></div>
+      <center><span class="badge rounded-pill bg-success" style="font-size:large">Matriz de importancia de las variables</span>
+        <div class="outer-wrapper">
+        <div class="table-wrapper">{{Tabla3 | safe}}</div></div></center>
+        {% if algoritm==1 %}
+          <center><span class="badge rounded-pill bg-success" style="font-size:large">El árbol generado (en forma de texto)</span></center>
+        {% else %}
+          <center><span class="badge rounded-pill bg-success" style="font-size:large">Uno de los árboles generados (en forma de texto)</span></center>
+        {% endif %}
+        <div class="outer-wrapper-text"><div class="tree-wrapper"><pre>{{Reporte}}</pre></div></div>
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">La curva ROC del modelo</span>
+        <div class="outer-wrapper">
+        <div class="image-wrapper"><img src="data:image/png;base64,{{imagen2.imagen2}}" width="900" height="auto"></div></div></center></p>
+    {% if Prueba==True %}
+      <form method="POST" action="/arboles-bosques/clasificacion/test" align="center" style="font-size:x-large">
+      <p><span class="badge rounded-pill bg-success" style="font-size:large">Ingresa datos para realizar una clasificación o probar el algoritmo</span>
+      {% for x in sel %}
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">{{x}}:</span>
+        <input type="number" style="font-size:x-large" align="center" name="{{loop.index-1}}" min="0" step="0.00001" value="{{nuevos[loop.index-1]}}"></center>
+      {% endfor %}
+      <input type="submit" value="Enviar" id="Enviar" onclick="guardarPosicionScroll()">
+    </form></p>
+    <div class="outer-wrapper-text"><div class="wrapper-text">El pronóstico para los datos es: {{pr}}
+      {% if Cambio==True %}
+      <p>Recuerda que las etiquetas son: {{Cambios}}</p>
+      {% endif %}
+    </div></div>
+    {% else %}
+      <form method="POST" action="/arboles-bosques/clasificacion/test" align="center" style="font-size:x-large">
+      <p><span class="badge rounded-pill bg-success" style="font-size:large">Ingresa datos para realizar una clasificación o probar el algoritmo</span> 
+      {% for x in sel %}
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">{{x}}:</span>
+        <input type="number" style="font-size:x-large" align="center" name="{{loop.index-1}}" min="0" step="0.00001" value="0"></center>
+      {% endfor %}
+      <input type="submit" value="Enviar" id="Enviar" onclick="guardarPosicionScroll()">
+    </form></p>
+    {% endif %}
+  {% else %}
+    <form method="POST" action="/arboles-bosques/clasificacion/" align="center" style="font-size:x-large">
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Elige lo que quieres usar</span>
+    <select class="form-select" name="algoritmo" id="algoritmo" onchange="mostrarOcultar()">
+      <option style="font-size:x-large" align="center" value="1">Árbol de decisión</option>
+      <option style="font-size:x-large" align="center" value="2">Bosques aleatorios</option>
+    </select></p>
+    <span class="badge rounded-pill bg-success" style="font-size:large" id="carbol">Configura tu árbol</span>
+    <span class="badge rounded-pill bg-success" style="font-size:large; display: none;" id="cbosque">Configura tu bosque</span>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large; display: none;" id="cb1">Número de arboles</span>
+    <input type="number" style="font-size:x-large; display: none;" align="center" name="arboles" min="100" step="1" value="100" id="b1"></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Máxima profundidad</span>
+    <input type="number" style="font-size:x-large" align="center" name="max_depth" min="1" step="1" value="1"></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Minimo de datos en un nodo para dividirse</span>
+    <input type="number" style="font-size:x-large" align="center" name="min_samples_split" min="3" step="1" value="3"></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Minimo de datos en las hojas</span>
+    <input type="number" style="font-size:x-large" align="center" name="min_samples_leaf" min="2" step="1" value="2"></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Seleccione las caracersiticas (columnas) que desea usar (Presione Ctrl para seleccionar varias columnas)</span>
+    <select class="form-select" name="sel[]" size="6" multiple onchange="habilitarBotonEnvio()" id="multi">
+      {% for x in Col %}
+        <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+      {% endfor %}
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Cuál es la variable de clasificación</span>
+    <select class="form-select" name="etiqueta">
+      {% for x in Col2 %}
+        <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+      {% endfor %}
+    </select></p>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el porcentaje de datos para pruebas</span>
+    <p><input type="number" style="font-size:x-large" align="center" name="porcentaje" min="0" max="50" step="0.01" placeholder="%" value="20">
+    <span>%</span></p>
+    <input type="submit" value="Enviar" id="Enviar" disabled onclick="guardarPosicionScroll()">
+    </form>
+  {% endif %}
+  <div class="outer-wrapper-text"><div class="wrapper-text">
+    Para volver a aplicar el algoritmo con un nuevo archivo da click en el siguiente botón:
+    <a href="/arboles-bosques/clasificacion" class="btn btn-outline-info">Nueva clasificación</a>
+  </div></div>
+{% endif %}
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="wrapper">
+  <div id="toast">
+      <div class="container-1" style="font-size: x-large;">
+        {{messages[0]}}
+      </div>
+      <button id="close" onclick="closeToast()">
+          &times;
+      </button>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  Para cambiar de algoritmo despliege el menú lateral con el simbolo ☰ en la barra superior.
+  <p><center>
+    <a href="/arboles-bosques/pronostico" class="btn btn-outline-info">Cambiar a pronóstico</a>
+  </div></div></p></center>
+</div></div>
+{% endblock %}

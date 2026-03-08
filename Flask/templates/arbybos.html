@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}    
+Árboles de decisión y bosques aleatorios
+{% endblock %}
+{% block content %}
+<h1><span class="badge rounded-pill bg-info">Árboles de decisión y bosques aleatorios</span></h1>
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  ¿Que quieres hacer?
+  <a href="/arboles-bosques/pronostico" class="btn btn-outline-info">Pronóstico</a>
+  <a href="/arboles-bosques/clasificacion" class="btn btn-outline-info">Clasificación</a></div></div>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="wrapper">
+  <div id="toast">
+      <div class="container-1" style="font-size: x-large;">
+        {{messages[0]}}
+      </div>
+      <button id="close" onclick="closeToast()">
+          &times;
+      </button>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  Para cambiar de algoritmo despliege el menú lateral con el simbolo ☰ en la barra superior.</div></div>
+{% endblock %}

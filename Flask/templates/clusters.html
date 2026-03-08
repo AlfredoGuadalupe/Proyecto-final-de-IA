@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}    
+Clústers Jerárquico y Particional
+{% endblock %}
+{% block content %}
+<h1><span class="badge rounded-pill bg-info">Clústers Jerárquico y Particional</span></h1>
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  Elige un archivo que tenga datos numéricos, debe ser un archivo tipo CSV (ejemplo: Compras.csv). Si quieres incluir la primera fila como parte de los datos un vez de tomarlo como el nombre de las columnas seleciona el check llamado Sin Encabezado.</div></div>
+<form method="POST" enctype="multipart/form-data" align="center" style="font-size:x-large" action="/cluster">
+  <input type="file" name="file">
+  <input type="submit" value="Cargar">
+  <input type="checkbox" class="btn btn-outline-info" name="Encabezado" id="Encabezado">
+  <label for="Encabezado">Sin encabezado</label>
+</form>
+{% if Data==True %}
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Datos del archivo cargado</span>
+  <div class="outer-wrapper">
+  <div class="table-wrapper">{{Tabla | safe}}</div></div></center>
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Mapa de calor</span>
+  <div class="outer-wrapper-text"><div class="wrapper-text">Las correlaciones altas se representan con colores más obscuros y las bajas con claros, rojo obscuro y azul obscuro = correlaciones fuertes</div></div>
+  <div class="outer-wrapper">
+  <div class="image-wrapper"><img src="data:image/png;base64,{{imagen.imagen}}" width="900" height="auto"></div></div></center>
+  {% if cl==1 or cl==2 %}
+    <form method="POST" action="/cluster/" align="center" style="font-size:x-large">
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Seleccione las caracersiticas (columnas) que desea usar (Presione Ctrl para seleccionar varias columnas)</span>
+    <select class="form-select" name="sel[]" size="6" multiple onchange="habilitarBotonEnvio()" id="multi">
+      {% for x in Col %}
+        <option style="font-size:x-large" align="center" value="{{x}}" {% if x in sel %}selected{% endif %}>{{x}}</option> 
+      {% endfor %}
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el tipo de estandarización</span>
+      <select class="form-select" name="esc" >
+        {% if es==1 %}
+          <option style="font-size:x-large" align="center" value="1" selected>Normalización</option>
+          <option style="font-size:x-large" align="center" value="2">Escalamiento</option>
+        {% else %}
+          <option style="font-size:x-large" align="center" value="1">Normalización</option>
+          <option style="font-size:x-large" align="center" value="2" selected>Escalamiento</option>
+        {% endif %}
+      </select></p>
+      <span class="badge rounded-pill bg-success" style="font-size:large">Selecciona la métrica de distancia</span>
+      <p><select class="form-select" name="metrica">
+      {% if met=="euclidean" %}
+        <option style="font-size:x-large" align="center" value="euclidean" selected>Euclideana</option>
+        <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+        <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+        <option style="font-size:x-large" align="center" value="chebyshev">Chebyshev</option>
+      {% elif met=="minkowski" %}
+        <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+        <option style="font-size:x-large" align="center" value="minkowski" selected>Minkowski</option>
+        <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+        <option style="font-size:x-large" align="center" value="chebyshev">Chebyshev</option>
+      {% elif met=="cityblock" %}
+        <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+        <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+        <option style="font-size:x-large" align="center" value="cityblock" selected>Manhattan</option>
+        <option style="font-size:x-large" align="center" value="chebyshev">Chebyshev</option>
+      {% else %}
+        <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+        <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+        <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+        <option style="font-size:x-large" align="center" value="chebyshev" selected>Chebyshev</option>
+      {% endif %}
+      </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el tipo de clústers</span>
+    <select class="form-select" name="clus" id="clus" onchange="mostrarOcultarCampoSecundario()">
+      {% if cl==1 %}
+        <option style="font-size:x-large" align="center" value="1" selected>Jerárquico</option>
+        <option style="font-size:x-large" align="center" value="2">Particional</option>
+      {% else %}
+        <option style="font-size:x-large" align="center" value="1">Jerárquico</option>
+        <option style="font-size:x-large" align="center" value="2" selected>Particional</option>
+      {% endif %}
+    </select></p>
+    <div class="form-group">
+    {% if cl==1 %}
+      <span id="ctitulo" class="badge rounded-pill bg-success" style="font-size:large">Nombre para la gráfica de los clúters</span>
+      <input style="font-size:x-large" align="center" type="text" class="form-control" name="titulo" placeholder="Ingresa nombre" id="titulo" style="display: block;" value="{{name}}">
+    {% else %}
+      <span id="ctitulo" class="badge rounded-pill bg-success" style="font-size:large; display: none;">Nombre para la gráfica de los clúters</span>
+      <input style="font-size:x-large; display: none;" align="center" type="text" class="form-control" name="titulo" placeholder="Ingresa nombre" id="titulo">
+    {% endif %}
+    </div>
+    <input type="submit" value="Enviar" id="Enviar" onclick="guardarPosicionScroll()">
+    </form>
+    {% if cl==1 %}
+      <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Clusters Jerárquicos Generados</span>
+      <div class="outer-wrapper-text"><div class="wrapper-text">Cada color representa un clúster</div></div>
+      <div class="outer-wrapper">
+      <div class="image-wrapper"><img src="data:image/png;base64,{{imagen2.imagen2}}" width="900" height="auto"></div></div></center></p>
+      {% if Num==True %}
+        <center><span class="badge rounded-pill bg-success" style="font-size:large">Ingrese el número de clústers</span></center>
+        <form method="post" action="/cluster/~" align="center" style="font-size:x-large">
+          <input type="number" name="Numero" placeholder="Clústers" min="2" step="1" size="50" value="{{num}}">
+          <input type="submit" value="Confirmar" onclick="guardarPosicionScroll()">
+        </form>
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Número de elementos en cada clúster</span>
+        <div class="outer-wrapper">
+        <div class="table-wrapper">{{Tabla2 | safe}}</div></div></center></p>
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Tabla original más las etiquetas del clúster al que pertenece cada elemento</span>
+        <div class="outer-wrapper">
+        <div class="table-wrapper">{{Tabla3 | safe}}</div></div></center></p>
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Centroides de cada clúster</span>
+        <div class="outer-wrapper">
+        <div class="table-wrapper">{{Tabla4 | safe}}</div></div></center>
+        <br><center><span class="badge rounded-pill bg-success" style="font-size:large">Dispersión de los elementos de cada clúster</span>
+        <div class="outer-wrapper">
+        <div class="image-wrapper"><img src="data:image/png;base64,{{imagen3.imagen3}}" width="900" height="auto"></div></div></center>
+      {% else %}
+        <center><span class="badge rounded-pill bg-success" style="font-size:large">Ingrese el número de clústers</span></center>
+        <form method="post" action="/cluster/~" align="center" style="font-size:x-large">
+          <input type="number" name="Numero" placeholder="Clústers" min="2" step="1" size="50" value="2">
+          <input type="submit" value="Confirmar" onclick="guardarPosicionScroll()">
+        </form>
+      {% endif %}
+    {% elif cl==2 %}
+      <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Posible numero de clústers</span>
+      <div class="outer-wrapper">
+      <div class="image-wrapper"><img src="data:image/png;base64,{{imagen2.imagen2}}" width="900" height="auto"></div></div></center></p>
+      {% if Num==True %}
+        <center><span class="badge rounded-pill bg-success" style="font-size:large">Ingrese el número de clústers que quiere generar, recomendado: <b>{{reco}}</b></span></center>
+        <form method="post" action="/cluster/~" align="center" style="font-size:x-large">
+          <input type="number" name="Numero" placeholder="Clústers" min="2" step="1" size="50" value="{{num}}">
+          <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el mismo número de colores que de clústers</span>
+          <select class="form-select" name="colores" size="6" multiple>
+          {% for x in liscolores %}
+            <option style="font-size:x-large" align="center" value="{{x}}"{% if x in colores%}selected{% endif %}>{{x}}</option>
+          {% endfor %}
+          </select></p>
+          <input type="submit" value="Confirmar" onclick="guardarPosicionScroll()">
+        </form>
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Número de elementos en cada clúster</span>
+        <div class="outer-wrapper">
+        <div class="table-wrapper">{{Tabla2 | safe}}</div></div></center></p>
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Tabla original más las etiquetas del clúster al que pertenece cada elemento</span>
+        <div class="outer-wrapper">
+        <div class="table-wrapper">{{Tabla3 | safe}}</div></div></center></p>
+        <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Centroides de cada clúster</span>
+        <div class="outer-wrapper">
+        <div class="table-wrapper">{{Tabla4 | safe}}</div></div></center>
+        <br><center><span class="badge rounded-pill bg-success" style="font-size:large">Dispersión de los elementos de cada clúster</span>
+        <div class="outer-wrapper">
+        <div class="image-wrapper"><img src="data:image/png;base64,{{imagen3.imagen3}}" width="900" height="auto"></div></div></center>
+      {% else %}
+        <center><span class="badge rounded-pill bg-success" style="font-size:large">Ingrese el número de clústers que quiere generar, recomendado: <b>{{reco}}</b></span></center>
+        <form method="post" action="/cluster/~" align="center" style="font-size:x-large">
+          <input type="number" name="Numero" placeholder="Clústers" min="2" step="1" size="50" value="{{reco}}">
+          <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el mismo número de colores que de clústers</span>
+          <select class="form-select" name="colores" size="6" multiple>
+          {% for x in liscolores %}
+            <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+          {% endfor %}
+          </select></p>
+          <input type="submit" value="Confirmar" onclick="guardarPosicionScroll()">
+        </form>
+      {% endif %}
+    {% endif %}
+  {% else %}
+    <form method="POST" action="/cluster/" align="center" style="font-size:x-large">
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Seleccione las caracersiticas (columnas) que desea usar (Presione Ctrl para seleccionar varias columnas)</span>
+    <select class="form-select" name="sel[]" size="6" multiple onchange="habilitarBotonEnvio()" id="multi">
+      {% for x in Col %}
+        <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+      {% endfor %}
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el tipo de estandarización</span>
+    <select class="form-select" name="esc" >
+      <option style="font-size:x-large" align="center" value="1">Normalización</option>
+      <option style="font-size:x-large" align="center" value="2">Escalamiento</option>
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona la métrica de distancia</span>
+    <select class="form-select" name="metrica">
+      <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+      <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+      <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+      <option style="font-size:x-large" align="center" value="chebyshev">Chebyshev</option>
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el tipo de clústers</span>
+    <select class="form-select" name="clus" id="clus" onchange="mostrarOcultarCampoSecundario()">
+      <option style="font-size:x-large" align="center" value="1">Jerárquico</option>
+      <option style="font-size:x-large" align="center" value="2">Particional</option>
+    </select></p>
+    <div class="form-group">
+    <span id="ctitulo" class="badge rounded-pill bg-success" style="font-size:large">Nombre para la gráfica de los clúters</span>
+    <input style="font-size:x-large" align="center" type="text" class="form-control" name="titulo" placeholder="Ingresa nombre" id="titulo" style="display: none;">
+    </div>
+    <input type="submit" value="Enviar" id="Enviar" disabled onclick="guardarPosicionScroll()">
+    </form>
+  {% endif %}
+  <div class="outer-wrapper-text"><div class="wrapper-text">
+    Para volver a aplicar el algoritmo con un nuevo archivo da click en el siguiente botón:
+    <a href="/cluster" class="btn btn-outline-info">Nuevos Clústers</a>
+  </div></div>
+{% endif %}
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="wrapper">
+  <div id="toast">
+      <div class="container-1" style="font-size: x-large;">
+        {{messages[0]}}
+      </div>
+      <button id="close" onclick="closeToast()">
+          &times;
+      </button>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  Para cambiar de algoritmo despliege el menú lateral con el simbolo ☰ en la barra superior.</div></div>
+{% endblock %}

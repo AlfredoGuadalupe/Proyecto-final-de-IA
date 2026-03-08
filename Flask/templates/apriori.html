@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}    
+Reglas de asociación
+{% endblock %}
+{% block content %}
+<h1><span class="badge rounded-pill bg-info">Reglas de asociación</span></h1>
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  Elige un archivo que tenga datos numéricos, debe ser un archivo tipo CSV (ejemplo: Compras.csv). Si quieres incluir la primera fila como parte de los datos un vez de tomarlo como el nombre de las columnas seleciona el check llamado Sin Encabezado.</div></div>
+<form method="POST" enctype="multipart/form-data" align="center" style="font-size:x-large" action="/apriori">
+  <input type="file" name="file">
+  <input type="submit" value="Cargar" onclick="guardarPosicionScroll()">
+  <input type="checkbox" class="btn btn-outline-info" name="Encabezado" id="Encabezado">
+  <label for="Encabezado">Sin encabezado</label>
+</form>
+{% if grafica==True %}
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Datos del archivo cargado</span>
+  <div class="outer-wrapper">
+  <div class="table-wrapper">{{Tabla | safe}}</div></div></center>
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Frecuencia de aparición de los elementos</span>
+  <div class="outer-wrapper">
+  <div class="image-wrapper"><img src="data:image/png;base64,{{imagen.imagen}}" width="900" height="auto"></div></div></center>
+  {% if reglas==True %}
+    <center><span class="badge rounded-pill bg-success" style="font-size:large">Ingresa los parametros de confianza, soporte y elevación.</span></center>
+      <div class="outer-wrapper-text"><div class="wrapper-text">
+      Estos parametros deben ingresarse en su forma decimal, el soporte permite hasta 4 decimas
+     , la confianza puede tomar los valores del 20% al 50% con incrementos de 5%, la elevación minima es de 1.1.</div></div>
+    <form method="post" action="/apriori/" align="center" style="font-size:x-large">
+      <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Soporte:</span>
+      <input type="number" name="Soporte" placeholder="Soporte" min="0.001" max="1" step="0.0001" size="50" value="{{soporte}}">
+      <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Confianza:</span>
+      <input type="number" name="Confianza" placeholder="Confianza" min="0.2" max="0.5" step="0.05" size="50" value="{{confianza}}">
+      <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Elevación:</span>
+      <input type="number" name="Elevación" placeholder="Elevación" min="1.1" max="1000" step="0.1" size="50" value="{{elevacion}}">
+      <input type="submit" value="Confirmar" onclick="guardarPosicionScroll()">
+    </form>
+    <div class="outer-wrapper-text"><div class="wrapper-text">Se encontraron <b>{{numR}}</b> reglas</div></div>
+    <form>
+    <center><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona una regla para solo ver esa regla</span></center>
+      <select class="form-select" name="clus" id="regla" onchange="mostrarFilaSeleccionada()">
+        {% for x in indi %}
+        <option style="font-size:x-large" align="center" value="{{loop.index-1}}">{{x}}</option>
+      {% endfor %}
+    </select>
+    </form>
+    {{Tabla2|safe}}
+  {% else %}
+    <center><span class="badge rounded-pill bg-success" style="font-size:large">Ingresa los parametros de confianza, soporte y elevación.</span></center>
+    <div class="outer-wrapper-text"><div class="wrapper-text">Estos parametros deben ingresarse en su forma decimal, el soporte permite hasta 4 decimas
+     , la confianza puede tomar los valores del 20% al 50% con incrementos de 5%, la elevación minima es de 1.1.</div></div>
+    <form method="post" action="/apriori/" align="center" style="font-size:x-large">
+      <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Soporte:</span>
+      <input type="number" name="Soporte" placeholder="Soporte" min="0.001" max="1" step="0.0001" size="50" value="0.1">
+      <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Confianza:</span>
+      <input type="number" name="Confianza" placeholder="Confianza" min="0.2" max="0.5" step="0.05" size="50" value="0.2">
+      <p><center><span class="badge rounded-pill bg-success" style="font-size:large">Elevación:</span>
+      <input type="number" name="Elevación" placeholder="Elevación" min="1.1" max="1000" step="0.1" size="50" value="1.1">
+      <input type="submit" value="Confirmar" onclick="guardarPosicionScroll()">
+    </form>
+  {% endif %}
+  <div class="outer-wrapper-text"><div class="wrapper-text">
+    Para volver a aplicar el algoritmo con un nuevo archivo da click en el siguiente botón:
+    <a href="/apriori" class="btn btn-outline-info">Generar nuevas reglas</a>
+  </div></div>
+{% endif %}
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="wrapper">
+  <div id="toast">
+      <div class="container-1" style="font-size: x-large;">
+        {{messages[0]}}
+      </div>
+      <button id="close" onclick="closeToast()">
+          &times;
+      </button>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  Para cambiar de algoritmo despliege el menú lateral con el simbolo ☰ en la barra superior.</div></div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}    
+Métricas de distancias
+{% endblock %}
+{% block content %}
+<h1><span class="badge rounded-pill bg-info">Métricas de distancia</span></h1>
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  Elige un archivo que tenga datos numéricos, debe ser un archivo tipo CSV (ejemplo: Compras.csv). Si quieres incluir la primera fila como parte de los datos un vez de tomarlo como el nombre de las columnas seleciona el check llamado Sin Encabezado.</div></div>
+<form method="POST" enctype="multipart/form-data" align="center" style="font-size:x-large" action="/distancias">
+  <input type="file" name="file">
+  <input type="submit" value="Cargar">
+  <input type="checkbox" class="btn btn-outline-info" name="Encabezado" id="Encabezado">
+  <label for="Encabezado">Sin encabezado</label>
+</form> 
+{% if Types==True %}
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Datos del archivo cargado</span>
+  <div class="outer-wrapper">
+  <div class="table-wrapper">{{Tabla | safe}}</div></div></center>
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Los datos sin las columnas no númericas quedan como:</span>
+  <div class="outer-wrapper">
+  <div class="table-wrapper">{{NewTabla | safe}}</div></div></center>
+  {% if CDis==True %}
+    <form method="POST" action="/distancias/" align="center" style="font-size:x-large">
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el tipo de estandarización</span>
+    <select class="form-select" name="esc" >
+      {% if es==1 %}
+        <option style="font-size:x-large" align="center" value="1" selected>Normalización</option>
+        <option style="font-size:x-large" align="center" value="2">Escalamiento</option>
+      {% else %}
+        <option style="font-size:x-large" align="center" value="1">Normalización</option>
+        <option style="font-size:x-large" align="center" value="2" selected>Escalamiento</option>
+      {% endif %}
+    </select></p>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Selecciona la métrica de distancia</span>
+    <p><select class="form-select" name="metrica" >
+    {% if met=="euclidean" %}
+    <option style="font-size:x-large" align="center" value="euclidean" selected>Euclideana</option>
+    <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+    <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+    <option style="font-size:x-large" align="center" value="chebyshev">Chebyshev</option>
+    {% elif met=="minkowski" %}
+      <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+      <option style="font-size:x-large" align="center" value="minkowski" selected>Minkowski</option>
+      <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+      <option style="font-size:x-large" align="center" value="chebyshev">Chebyshev</option>
+    {% elif met=="cityblock" %}
+      <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+      <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+      <option style="font-size:x-large" align="center" value="cityblock" selected>Manhattan</option>
+      <option style="font-size:x-large" align="center" value="chebyshev">Chebyshev</option>
+    {% else %}
+      <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+      <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+      <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+      <option style="font-size:x-large" align="center" value="chebyshev" selected>Chebyshev</option>
+    {% endif %}
+    </select></p>
+    <div class="outer-wrapper-text"><div class="wrapper-text">
+      Elige dos objetos para calcular la distancia entre ellas, elige su índice. Los indices están en la columna más a la derecha. Ej. 0</div></div>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Objeto 1</span>
+    <select class="form-select" name="objeto1">
+      {% for x in indi %}
+        {% if ob1==x %}
+          <option style="font-size:x-large" align="center" value="{{x}}" selected>{{x}}</option>
+        {% else %}
+          <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+        {% endif %}      
+      {% endfor %}
+    </select>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Objeto 2</span>
+    <select class="form-select" name="objeto2">
+      {% for x in indi %}
+        {% if ob2==x %}
+          <option style="font-size:x-large" align="center" value="{{x}}" selected>{{x}}</option>
+        {% else %}
+          <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+    <input type="submit" value="Enviar" onclick="guardarPosicionScroll()">
+    </form>  
+    <p><center><span class="badge rounded-pill bg-success" style="font-size:large">La mátriz de distancias queda así</span>
+    <div class="outer-wrapper">
+    <div class="table-wrapper">{{TablaDis | safe}}</div></div></center></p>
+    <div class="outer-wrapper-text"><div class="wrapper-text">
+      La distancia entre el objeto {{ob1}} y el objeto {{ob2}} es: {{dst}}</div></div>
+  {% else %}
+    <form method="POST" action="/distancias/" align="center" style="font-size:x-large">
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el tipo de estandarización</span>
+    <select class="form-select" name="esc" >
+      <option style="font-size:x-large" align="center" value="1">Normalización</option>
+      <option style="font-size:x-large" align="center" value="2">Escalamiento</option>
+    </select></p>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Selecciona la métrica de distancia</span>
+    <p><select class="form-select" name="metrica" >
+      <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+      <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+      <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+      <option style="font-size:x-large" align="center" value="chebyshev">Chebyshev</option>
+    </select></p>
+    <div class="outer-wrapper-text"><div class="wrapper-text">
+      Elige dos objetos para calcular la distancia entre ellas, elige su índice. Los indices están en la columna más a la derecha. Ej. 0</div></div>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Objeto 1</span>
+    <select class="form-select" name="objeto1">
+      {% for x in indi %}
+        <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+      {% endfor %}
+    </select>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Objeto 2</span>
+    <select class="form-select" name="objeto2">
+      {% for x in indi %}
+        <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+      {% endfor %}
+    </select>
+    <input type="submit" value="Enviar" onclick="guardarPosicionScroll()">
+    </form>
+  {% endif %}
+  <div class="outer-wrapper-text"><div class="wrapper-text">
+    Para volver a aplicar el algoritmo con un nuevo archivo da click en el siguiente botón:
+    <a href="/distancias" class="btn btn-outline-info">Volver a calcular distancias</a>
+  </div></div> 
+{% endif %}
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="wrapper">
+  <div id="toast">
+      <div class="container-1" style="font-size: x-large;">
+        {{messages[0]}}
+      </div>
+      <button id="close" onclick="closeToast()">
+          &times;
+      </button>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+<div class="outer-wrapper-text"><div class="wrapper-text">
+  Para cambiar de algoritmo despliege el menú lateral con el simbolo ☰ en la barra superior.</div></div>
+{% endblock %}

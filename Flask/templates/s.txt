@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}    
+Clústers Jerárquico y Particional
+{% endblock %}
+{% block content %}
+<h1><span class="badge rounded-pill bg-info">Clústers Jerárquico y Particional</span></h1>
+<form method="POST" enctype="multipart/form-data" align="center" style="font-size:x-large">
+  <input type="file" name="file">
+  <input type="submit" value="Cargar">
+  <input type="checkbox" class="btn btn-outline-info" name="Encabezado" id="Encabezado">
+  <label for="Encabezado">Sin encabezado</label>
+</form>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  <p align="center" style="font-size:x-large">{{messages[0]}}</p>
+{% endif %}
+{% endwith %}
+{% if Data==True %}
+  <center><div class="outer-wrapper">
+  <div class="table-wrapper">{{Tabla | safe}}</div></div></center>
+  {% if grafica==True %}
+    <center><span class="badge rounded-pill bg-success" style="font-size:large">Matriz de correlaciones en forma gráfica</span>
+    <div class="outer-wrapper">
+    <div class="image-wrapper"><img src="data:image/png;base64,{{imagen.imagen}}" width="900" height="auto"></div></div></center>
+    <center><span class="badge rounded-pill bg-success" style="font-size:large">Mapa de calor</span>
+    <div class="outer-wrapper">
+    <div class="image-wrapper"><img src="data:image/png;base64,{{imagen2.imagen2}}" width="900" height="auto"></div></div></center>
+    <form method="POST" action="/cluster/~" align="center" style="font-size:x-large">
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Seleccione las caracersiticas (columnas) que desea usar (Presione Ctrl para seleccionar varias columnas)</span>
+    <select class="form-select" name="sel[]" size="6" multiple>
+      <option style="font-size:x-large" align="center" value="Todas">Todas</option>
+    {% for x in Col %}
+      <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+    {% endfor %}
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el tipo de normalización</span>
+    <select class="form-select" name="norm" >
+      <option style="font-size:x-large" align="center" value="1">Escalamiento</option>
+      <option style="font-size:x-large" align="center" value="2">Estandarización</option>
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona la métrica de distancia</span>
+    <select class="form-select" name="metrica" >
+      <option style="font-size:x-large" align="center" value="euclidean">Euclideana</option>
+      <option style="font-size:x-large" align="center" value="minkowski">Minkowski</option>
+      <option style="font-size:x-large" align="center" value="cityblock">Manhattan</option>
+      <option style="font-size:x-large" align="center" value="chevyshev">Chebyshev</option>
+    </select></p>
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Selecciona el tipo de clústers</span>
+    <select class="form-select" name="clus" >
+      <option style="font-size:x-large" align="center" value="1">Jerárquico</option>
+      <option style="font-size:x-large" align="center" value="2">Particional</option>
+    </select></p>
+    <div class="form-group">
+      <span class="badge rounded-pill bg-success" style="font-size:large">Nombre para la gráfica de los clúters</span>
+      <input style="font-size:x-large" align="center" type="text" class="form-control" name="titulo" placeholder="Ingresa nombre">
+    </div>
+    <br>
+    <input type="submit" value="Enviar">
+    </form>
+  {% else %}
+  <form method="POST" action="/cluster/" align="center" style="font-size:x-large">
+    <p><span class="badge rounded-pill bg-success" style="font-size:large">Seleccione la columna sobre la que están etiquetados los datos</span>
+    <select class="form-select" name="col" size="6">
+    {% for x in Col %}
+      <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+    {% endfor %}
+    </select></p>
+    <span class="badge rounded-pill bg-success" style="font-size:large">Elimine las columnas no númericas. Seleccione uno o varias columnas a eliminar, si no quiere eliminar nada solo presione enviar (Presione Ctrl para seleccionar varias columnas)</span>
+    <select class="form-select" name="cols[]" size="6" multiple>
+    {% for x in Col %}
+      <option style="font-size:x-large" align="center" value="{{x}}">{{x}}</option>
+    {% endfor %}
+    </select>
+    <br>
+    <input type="submit" value="Enviar">
+    </form>
+  {% endif %}
+{% endif %}
+{% if cl==1 %}
+  <center><span class="badge rounded-pill bg-success" style="font-size:large">Clusters Jerárquicos Generados</span>
+  <div class="outer-wrapper">
+  <div class="image-wrapper"><img src="data:image/png;base64,{{imagen3.imagen3}}" width="900" height="auto"></div></div></center>
+  <form method="post" action="/cluster/~/" align="center" style="font-size:x-large">
+    <input type="number" name="Numero" placeholder="Clústers" min="0" step="1" size="50">
+    <input type="submit" value="Confirmar">
+  </form>
+  {% if Num==True %}
+    <center><div class="outer-wrapper">
+    <div class="table-wrapper">{{Tabla2 | safe}}</div></div></center>
+    <center><div class="outer-wrapper">
+    <div class="table-wrapper">{{Tabla3 | safe}}</div></div></center>
+    <center><div class="outer-wrapper">
+      <div class="table-wrapper">{{Tabla4 | safe}}</div></div></center>
+    <center><span class="badge rounded-pill bg-success" style="font-size:large">Clusters Jerárquicos Generados</span>
+    <div class="outer-wrapper">
+    <div class="image-wrapper"><img src="data:image/png;base64,{{imagen4.imagen4}}" width="900" height="auto"></div></div></center>
+  {% endif %}
+{% elif c1==2 %}
+<center><span class="badge rounded-pill bg-success" style="font-size:large">Clusters Particionales Generados</span>
+<div class="outer-wrapper">
+<div class="image-wrapper"><img src="data:image/png;base64,{{imagen.imagen}}" width="900" height="auto"></div></div></center>
+{% endif %}
+<a href="/cluster" class="btn btn-outline-info">Nuevos Clústers</a>
+{% endblock %}

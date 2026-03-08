@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="uft-8">
+        <meta name="viewport"
+            content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <title>{% block title %}{% endblock %}</title>
+        <link rel="shortcut icon" href="{{ url_for('static',filename='imgs/ia.ico') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='ccs/bootstrap.min.css') }}">
+        <script src="{{ url_for('static',filename='js/scripts.js') }}"></script>
+    </head>
+    <body>
+        <header2>
+            <div class="container2">
+            <div class="btn-menu">
+                <label for="btn-menu">☰</label>
+            </div>
+                <div class="logo2">
+                    <h1 href="../static/imgs/ia.png" style="line-height: 100px">Asimov</h1>
+                </div>
+                <nav class="menu">
+                    <a href="/">Inicio</a>
+                </nav>
+            </div>
+        </header2>
+        <div class="container">
+            <p style="height: 100px;">
+                {% block content %}
+                {% endblock %}</p>
+        </div>
+        <div class="capa"></div>
+    <!--	--------------->
+    <input type="checkbox" id="btn-menu">
+    <div class="container-menu">
+        <div class="cont-menu">
+            <nav>
+                <a href="/apriori">Reglas de asociación</a>
+                <a href="/distancias">Métricas de distancia</a>
+                <a href="/cluster">Clústers Jerárquico y Particional</a>
+                <a href="/regresion">Regresión lógistica</a>
+                <a href="/arboles-bosques">Árboles y bosques aleatorios</a>
+            </nav>
+            <label for="btn-menu">✖️</label>
+        </div>
+    </div>
+    </body>
+</html>

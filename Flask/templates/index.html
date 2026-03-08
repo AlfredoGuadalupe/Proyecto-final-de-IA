@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}    
+Inicio
+{% endblock %}
+{% block content %}
+<h1><span class="badge rounded-pill bg-info">Bienvenidos a Asimov</span></h1>
+<div class="outer-wrapper-text">
+    <div class="wrapper-text">
+        <h1>¿Que es Asimov?</h1>
+        <p>El estudio de la inteligencia artificial implica un continuo ejercicio en la aplicación de diferentes
+        métodos algorítmicos que nos permitan generar herramientas capaces de procesar grandes volúmenes
+        de información en aras de proveer a un sistema computacional con la capacidad de comprender el
+        contexto en el que se desarrolla y pueda así utilizar la información que se le administre para tomar
+        decisiones de manera inteligente. La inteligencia artificial forma parte de un esfuerzo dentro de la
+        industria 4.0 por generar máquinas capaces de especializarse en tareas más generales por medio
+        de la generación de computadoras inteligentes que logren transformar información de entrada y
+        convertirlas en respuestas coherentes y con la facultad del comprender los sistemas relacionados con
+        la información dada.</p>
+        <p>Dado que la inteligencia artificial tiene sus mecánicas centrales en el uso de información para
+        llevar un proceso de entrenamiento, el estudio de esta ciencia e ingeniería requerirá de un gran énfasis
+        en el almacenamiento, normalización y procesamiento de datos, razones por las que se presenta a
+        continuación el proyecto de la materia. A continuación se mostrarán diferentes aplicaciones de
+        los métodos algorítmicos que se han estado viendo en el curso teórico de inteligencia artificial
+        relacionados con el entrenamiento e inteligencias no biológicas que prueben nuestro dominio sobre
+        las diferentes directrices enseñadas a lo largo del curso.</p>
+        <p>Justo como ocurre en todos los ámbitos de la ingeniería, el conocimiento que hayamos obtenido
+        en las clases del curso será emparejado con métodos y técnicas prácticas que puedan tomar forma y
+        representar fielmente a nuestros conocimientos, ofreciendo entonces una experiencia interactiva, que
+        permita recibir datos de nuestros usuarios para así llevar los procesos correspondientes y mostrarlos
+        de manera clara en una interfaz gráfica.</p>
+        <p>Asimov es nuestro pequeño proyecto universitario donde tratamos de hacer uso de 
+        los conocimientos adquiridos en nusestro cuso de I.A. y poder aplicarlos en la implementación
+        de una aplicación Web. Escogimos el nombre Asimov por el escritor y profesor de bioquímica Isaac Asimov
+         principalmente por sus obras "Yo robot" y "El hombre bicentenario", además de que se le atribuye 
+        la creación de "las 3 leyes de la robotica". En las antes mencionadas se toca el tema de ¿Que pasaría 
+        si un robot toma conciencia y muestra ciertos comportamientos "humanos", si bien esto no es posible 
+        en la vida real de momento -y tal vez nunca lo sea- decidimos usar el nombre Asimov porque 
+        soy fan de estas dos obras.</p>
+        <p>Ahora que sabes un poco sobre este proyecto selecciona alguno de los algoritmos en los botones de abajo
+        para empezar y poder probar los algorimos implementados.</p>
+        <p align="center">
+            <a href="/apriori" class="btn btn-outline-info">Reglas de asociación</a>
+            <a href="/distancias" class="btn btn-outline-info">Métricas de distancia</a>
+            <a href="/cluster" class="btn btn-outline-info">Clústers Jerárquico y Particional</a>
+            <a href="/regresion" class="btn btn-outline-info">Regresión lógistica</a>
+            <a href="/arboles-bosques" class="btn btn-outline-info">Árboles y bosques aleatorios</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
